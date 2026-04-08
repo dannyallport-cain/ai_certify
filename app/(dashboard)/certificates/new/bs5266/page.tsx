@@ -1,38 +1,79 @@
-"use client"
+'use client';
+
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { createCertificate } from "@/app/(dashboard)/actions"
-import { ArrowLeft, Lightbulb, Battery, CheckCircle } from "lucide-react"
-import Link from "next/link"
-import GuidedModeModal, { Step } from '@/components/GuidedModeModal';
-import { CertificateNumberField } from '@/components/CertificateNumberField';
-import { DateDropdownField } from '@/components/DateDropdownField';
-import { NextVisitField } from '@/components/NextVisitField';
-import { AddressAutocompleteField } from '@/components/AddressAutocompleteField';
-import { getSignInRedirectPath, isSessionExpiredError } from '@/lib/auth/errors';
-import { OrganisationAutocompleteField } from '@/components/OrganisationAutocompleteField';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import useSWR from 'swr';
 
-const fetcher = (url: string) => fetch(url).then(res => {
-  if (!res.ok) {
-    throw new Error('Failed to fetch');
-  }
-  return res.json();
-});
+import { createCertificate } from '@/app/(dashboard)/actions';
+import { AddressAutocompleteField } from '@/components/AddressAutocompleteField';
+import { CertificateNumberField } from '@/components/CertificateNumberField';
+import { DateDropdownField } from '@/components/DateDropdownField';
+import GuidedModeModal, { Step } from '@/components/GuidedModeModal';
+import { NextVisitField } from '@/components/NextVisitField';
+import { OrganisationAutocompleteField } from '@/components/OrganisationAutocompleteField';
+import { PreviewModal } from '@/components/PreviewModal';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { getSignInRedirectPath, isSessionExpiredError } from '@/lib/auth/errors';
+
+const fetcher = (url: string) =>
+  fetch(url).then((res) => {
+    if (!res.ok) {
+      throw new Error('Failed to fetch');
+    }
+
+    return res.json();
+  });
+
+const PREMISES_TYPES = [
+  'Office Building',
+  'Retail Premises',
+  'Industrial Premises',
+  'Residential Block',
+  'Educational Premises',
+  'Healthcare Premises',
+  'Hotel / Hospitality',
+  'Warehouse',
+  'Mixed Use',
+  'Other',
+] as const;
+
+const SYSTEM_TYPES = [
+  'Self-contained Maintained',
+  'Self-contained Non-maintained',
+  'Self-contained Sustained',
+  'Central Battery System',
+  'Generator-backed Emergency Lighting',
+  'Mixed System',
+] as const;
+
+const INSPECTION_TYPES = [
+  'Daily / Weekly Visual Check',
+  'Monthly Functional Test',
+  'Quarterly Inspection',
+  'Six-Monthly Inspection',
+  'Annual Full Duration Test',
+  'Commissioning / Initial Verification',
+] as const;
+
+const DURATION_OPTIONS = ['1 hour', '3 hours', 'Other'] as const;
 
 export default function BS5266CertificatePage() {
-  const router = useRouter()
-  const getTodayDate = () => new Date().toISOString().split('T')[0]
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const getTodayDate = () => new Date().toISOString().split('T')[0];
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [previewData, setPreviewData] = useState<any>(null);
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const { data: customersData } = useSWR('/api/customers', fetcher);
   const customers = Array.isArray(customersData) ? customersData : [];
@@ -46,131 +87,167 @@ export default function BS5266CertificatePage() {
   const [inspectionDate, setInspectionDate] = useState(getTodayDate());
   const [isInspectionDateAuto, setIsInspectionDateAuto] = useState(true);
   const [nextInspectionDate, setNextInspectionDate] = useState('');
-  const [visitDate, setVisitDate] = useState(getTodayDate());
-  const [isVisitDateAuto, setIsVisitDateAuto] = useState(true);
-  const [nextVisitDate, setNextVisitDate] = useState('');
+  const [inspectionType, setInspectionType] = useState<(typeof INSPECTION_TYPES)[number] | ''>('');
   const [formError, setFormError] = useState('');
 
-  const handleSubmit = async (formData: FormData) => {
-    setIsSubmitting(true)
-    setFormError('')
-    try {
-      // Add certificateType based on the form type
-      formData.append('certificateType', 'BS5266')
-      
-      const result = await createCertificate({}, formData)
-      if (result?.error) {
-        if (isSessionExpiredError(result.error)) {
-          router.push(getSignInRedirectPath('/certificates/new/bs5266'))
-          return
-        }
-        setFormError(result.error)
-      }
-      // If no error, the action will redirect automatically
-    } catch (error) {
-      console.error('Error creating certificate:', error)
-      setFormError('Unable to create certificate. Please try again.')
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+  const generateCertificateNumber = () => {
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const random = Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, '0');
+
+    return `EL-${year}${month}${day}-${random}`;
+  };
+
+  useEffect(() => {
+    setCertificateNumber(generateCertificateNumber());
+  }, []);
 
   const steps: Step[] = [
     { name: 'certificateNumber', label: 'Certificate Number', type: 'text' },
-    { name: 'customerId', label: 'Customer ID', type: 'text' },
-    { name: 'siteName', label: 'Site Name', type: 'text' },
-    { name: 'siteAddress', label: 'Site Address', type: 'text' },
-    { name: 'buildingType', label: 'Building Type', type: 'text' },
-    { name: 'floors', label: 'Number of Floors', type: 'number' },
-    { name: 'totalFloorArea', label: 'Total Floor Area', type: 'number' },
-    { name: 'occupancyLoad', label: 'Maximum Occupancy', type: 'number' },
-    { name: 'systemType', label: 'System Type', type: 'text' },
-    { name: 'exitSigns', label: 'Exit Signs', type: 'number' },
-    { name: 'bulkheadLights', label: 'Bulkhead Lights', type: 'number' },
-    { name: 'spotlights', label: 'Spotlights', type: 'number' },
-    { name: 'centralBattery', label: 'Central Battery Units', type: 'number' },
-    { name: 'duration', label: 'Minimum Duration', type: 'text' },
-    { name: 'illuminationLevel', label: 'Illumination Level', type: 'text' },
+    { name: 'customerId', label: 'Customer', type: 'text' },
+    { name: 'siteName', label: 'Premises Name', type: 'text' },
+    { name: 'siteAddress', label: 'Premises Address', type: 'textarea' },
     { name: 'inspectionDate', label: 'Inspection Date', type: 'text' },
-    { name: 'lastFullDurationTest', label: 'Last Full Duration Test', type: 'text' },
-    { name: 'nextInspectionDate', label: 'Next Inspection Due', type: 'text' },
-    { name: 'inspectorName', label: 'Inspector Name', type: 'text' },
     { name: 'inspectionType', label: 'Inspection Type', type: 'text' },
-    { name: 'overallCondition', label: 'Overall System Performance', type: 'text' }
+    { name: 'systemType', label: 'System Type', type: 'text' },
+    { name: 'duration', label: 'Rated Duration', type: 'text' },
+    { name: 'engineerName', label: 'Engineer Name', type: 'text' },
+    { name: 'defectsFound', label: 'Defects Found', type: 'textarea' },
   ];
 
-  const handleGuidedComplete = async (values: Record<string, string>) => {
+  const handleSubmit = async (formData: FormData) => {
     setIsSubmitting(true);
     setFormError('');
+
     try {
-      const formData = new FormData();
-      Object.entries(values).forEach(([key, val]) => formData.append(key, val));
       formData.append('certificateType', 'BS5266');
+
       const result = await createCertificate({}, formData);
+
       if (result?.error) {
         if (isSessionExpiredError(result.error)) {
           router.push(getSignInRedirectPath('/certificates/new/bs5266'));
           return;
         }
+
         setFormError(result.error);
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error('Error creating certificate:', error);
       setFormError('Unable to create certificate. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleGuidedComplete = async (values: Record<string, string>) => {
+    const formData = new FormData();
+    Object.entries(values).forEach(([key, value]) => formData.append(key, value));
+    formData.append('certificateType', 'BS5266');
+    await handleSubmit(formData);
+    setGuidedOpen(false);
+  };
+
+  const handlePreviewOpen = () => {
+    if (!formRef.current) return;
+
+    const formData = new FormData(formRef.current);
+    const customerId = String(formData.get('customerId') || '');
+    const customerName = String(formData.get('customerName') || '');
+    const customersArray = Array.isArray(customers) ? customers : [];
+    const customer =
+      customersArray.find((c: any) => String(c.id) === customerId) ||
+      customersArray.find((c: any) => c.name === customerName);
+
+    setPreviewData({
+      certificateNumber: String(formData.get('certificateNumber') || ''),
+      certificateType: 'BS5266',
+      siteName: String(formData.get('siteName') || ''),
+      siteAddress: String(formData.get('siteAddress') || ''),
+      inspectionDate: String(formData.get('inspectionDate') || ''),
+      nextInspectionDate: String(formData.get('nextInspectionDate') || ''),
+      inspectorName: String(formData.get('engineerName') || ''),
+      inspectorQualification: String(
+        formData.get('competencyDetails') || formData.get('companyRegistration') || 'Emergency lighting service engineer',
+      ),
+      status: 'draft',
+      formData: {
+        inspectionType: String(formData.get('inspectionType') || ''),
+        systemType: String(formData.get('systemType') || ''),
+        duration: String(formData.get('duration') || ''),
+        totalLuminaires: String(formData.get('totalLuminaires') || ''),
+        failedUnits: String(formData.get('failedUnits') || ''),
+        overallCondition: String(formData.get('overallCondition') || ''),
+        defectsFound: String(formData.get('defectsFound') || ''),
+        recommendations: String(formData.get('recommendations') || ''),
+      },
+      customer: {
+        name: customer?.name || customerName || 'Not specified',
+        email: customer?.email || '',
+        phone: customer?.phone || '',
+        address: customer?.address || '',
+        postcode: customer?.postcode || '',
+        contactPerson: customer?.contactPerson || '',
+      },
+      items: [],
+    });
+  };
+
   return (
     <>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Link href="/certificates/new">
-              <Button variant="outline" size="sm">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Button>
-            </Link>
-            <div>
-              <h1 className="text-3xl font-bold">BS5266 Emergency Lighting Certificate</h1>
-              <p className="text-muted-foreground">
-                Emergency lighting systems inspection and testing
-              </p>
-            </div>
+      <div className="flex-1 space-y-6 p-4 pt-6 md:p-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tight">
+              BS 5266 Emergency Lighting Service & Maintenance Certificate
+            </h2>
+            <p className="max-w-3xl text-muted-foreground">
+              Emergency lighting inspection, test, and maintenance record aligned to the current
+              app style and the typical BS 5266 service and maintenance workflow.
+            </p>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => setGuidedOpen(true)}>
-            Guided Mode
-          </Button>
+
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="secondary" onClick={() => setGuidedOpen(true)}>
+              Start Guided Mode
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/certificates/new">← Back to Certificate Types</Link>
+            </Button>
+          </div>
         </div>
 
-        <form action={handleSubmit} className="space-y-6">
+        <form ref={formRef} action={handleSubmit} className="max-w-6xl space-y-6">
           {formError && (
             <p className="rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               {formError}
             </p>
           )}
+
           <input type="hidden" name="certificateType" value="BS5266" />
-          
-          {/* Basic Information */}
+
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <Lightbulb className="h-5 w-5 mr-2 text-yellow-600" />
-                Basic Information
-              </CardTitle>
+              <CardTitle>Basic Information</CardTitle>
+              <CardDescription>Certificate number, customer, and certificate owner details.</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <CertificateNumberField
-                value={certificateNumber}
-                onChange={setCertificateNumber}
-                certificateType="BS5266"
-                customerName={selectedCustomerName}
-                siteName={siteName}
-              />
-              <div>
-                <Label htmlFor="customerName">Customer *</Label>
+            <CardContent className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <CertificateNumberField
+                  value={certificateNumber}
+                  onChange={setCertificateNumber}
+                  certificateType="BS5266"
+                  customerName={selectedCustomerName}
+                  siteName={siteName}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="customerName">Customer</Label>
                 <input type="hidden" name="customerId" value={selectedCustomer} />
                 <Input
                   id="customerName"
@@ -180,15 +257,24 @@ export default function BS5266CertificatePage() {
                   onChange={(e) => {
                     const value = e.target.value;
                     setSelectedCustomerName(value);
+
                     const normalizedValue = value.trim().toLowerCase();
-                    const exactMatch = customers.find((c: any) => c.name?.trim().toLowerCase() === normalizedValue);
-                    const prefixMatches = customers.filter((c: any) => c.name?.trim().toLowerCase().startsWith(normalizedValue));
-                    const customer = exactMatch || (normalizedValue && prefixMatches.length === 1 ? prefixMatches[0] : null);
+                    const exactMatch = customers.find(
+                      (customer: any) => customer.name?.trim().toLowerCase() === normalizedValue,
+                    );
+                    const prefixMatches = customers.filter((customer: any) =>
+                      customer.name?.trim().toLowerCase().startsWith(normalizedValue),
+                    );
+                    const customer =
+                      exactMatch || (normalizedValue && prefixMatches.length === 1 ? prefixMatches[0] : null);
+
                     setSelectedCustomer(customer ? String(customer.id) : '');
+
                     if (customer && !siteName && (customer.name || customer.address)) {
                       setSiteName(customer.name || customer.address || '');
                       setIsSiteNameAuto(true);
                     }
+
                     if (customer && !siteAddress && customer.address) {
                       setSiteAddress(customer.address);
                       setIsSiteAddressAuto(true);
@@ -206,31 +292,37 @@ export default function BS5266CertificatePage() {
             </CardContent>
           </Card>
 
-          {/* Site Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Site Information</CardTitle>
+              <CardTitle>Premises & System Overview</CardTitle>
+              <CardDescription>
+                Record the premises, occupancy, and emergency lighting arrangement being maintained.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="siteName">Site Name *</Label>
+            <CardContent className="space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="siteName">Premises Name</Label>
                   <OrganisationAutocompleteField
                     id="siteName"
                     name="siteName"
-                    placeholder="Building or site name"
+                    placeholder="Building or premises name"
                     required
                     value={siteName}
-                    onChange={(v) => {
-                      setSiteName(v)
-                      setIsSiteNameAuto(false)
+                    onChange={(value) => {
+                      setSiteName(value);
+                      setIsSiteNameAuto(false);
                     }}
                     onAddressPick={(address) => {
-                      setSiteAddress(address)
-                      setIsSiteAddressAuto(true)
+                      setSiteAddress(address);
+                      setIsSiteAddressAuto(true);
                     }}
-                    className={isSiteNameAuto ? 'border-amber-300 bg-amber-50 focus-visible:ring-amber-200' : ''}
-                    title={isSiteNameAuto ? 'Auto-populated from selected customer details. Edit if needed.' : undefined}
+                    className={
+                      isSiteNameAuto ? 'border-amber-300 bg-amber-50 focus-visible:ring-amber-200' : ''
+                    }
+                    title={
+                      isSiteNameAuto ? 'Auto-populated from selected customer details. Edit if needed.' : undefined
+                    }
                   />
                   {isSiteNameAuto && (
                     <p className="text-xs text-amber-700" title="This value was auto-filled from the selected customer.">
@@ -238,175 +330,107 @@ export default function BS5266CertificatePage() {
                     </p>
                   )}
                 </div>
-                <div>
-                  <Label htmlFor="siteAddress">Site Address</Label>
-                  <AddressAutocompleteField
-                    id="siteAddress"
-                    name="siteAddress"
-                    placeholder="Full address"
-                    value={siteAddress}
-                    onChange={(newValue) => {
-                      setSiteAddress(newValue)
-                      setIsSiteAddressAuto(false)
-                    }}
-                    className={isSiteAddressAuto ? 'border-amber-300 bg-amber-50 focus-visible:ring-amber-200' : ''}
-                    title={isSiteAddressAuto ? 'Auto-populated from selected customer address. Edit if needed.' : undefined}
+
+                <div className="space-y-2">
+                  <Label htmlFor="responsiblePerson">Responsible Person on Site</Label>
+                  <Input
+                    id="responsiblePerson"
+                    name="responsiblePerson"
+                    placeholder="Person responsible for the emergency lighting system"
                   />
-                  {isSiteAddressAuto && (
-                    <p className="text-xs text-amber-700" title="This value was auto-filled from the selected customer address.">
-                      Auto-populated from customer address. Hover the field for details.
-                    </p>
-                  )}
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="buildingType">Building Type *</Label>
-                  <Select name="buildingType" required>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select building type" />
+
+              <div className="space-y-2">
+                <Label htmlFor="siteAddress">Premises Address</Label>
+                <AddressAutocompleteField
+                  id="siteAddress"
+                  name="siteAddress"
+                  placeholder="Full premises address"
+                  value={siteAddress}
+                  onChange={(newValue) => {
+                    setSiteAddress(newValue);
+                    setIsSiteAddressAuto(false);
+                  }}
+                  className={
+                    isSiteAddressAuto ? 'border-amber-300 bg-amber-50 focus-visible:ring-amber-200' : ''
+                  }
+                  title={
+                    isSiteAddressAuto ? 'Auto-populated from selected customer address. Edit if needed.' : undefined
+                  }
+                />
+                {isSiteAddressAuto && (
+                  <p
+                    className="text-xs text-amber-700"
+                    title="This value was auto-filled from the selected customer address."
+                  >
+                    Auto-populated from customer address. Hover the field for details.
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="premisesType">Premises Type</Label>
+                  <Select name="premisesType">
+                    <SelectTrigger id="premisesType">
+                      <SelectValue placeholder="Select premises type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="office">Office Building</SelectItem>
-                      <SelectItem value="retail">Retail Premises</SelectItem>
-                      <SelectItem value="industrial">Industrial Building</SelectItem>
-                      <SelectItem value="residential">Residential Building</SelectItem>
-                      <SelectItem value="educational">Educational Facility</SelectItem>
-                      <SelectItem value="healthcare">Healthcare Facility</SelectItem>
-                      <SelectItem value="hotel">Hotel/Hospitality</SelectItem>
-                      <SelectItem value="warehouse">Warehouse</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      {PREMISES_TYPES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
+
+                <div className="space-y-2">
                   <Label htmlFor="floors">Number of Floors</Label>
-                  <Input
-                    id="floors"
-                    name="floors"
-                    type="number"
-                    min="1"
-                    placeholder="e.g., 3"
-                  />
+                  <Input id="floors" name="floors" type="number" min="0" placeholder="e.g., 3" />
                 </div>
-                <div>
-                  <Label htmlFor="totalFloorArea">Total Floor Area (m²)</Label>
-                  <Input
-                    id="totalFloorArea"
-                    name="totalFloorArea"
-                    type="number"
-                    placeholder="e.g., 1500"
-                  />
-                </div>
-                <div>
+
+                <div className="space-y-2">
                   <Label htmlFor="occupancyLoad">Maximum Occupancy</Label>
-                  <Input
-                    id="occupancyLoad"
-                    name="occupancyLoad"
-                    type="number"
-                    placeholder="e.g., 200"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* System Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center">
-                <Battery className="h-5 w-5 mr-2 text-blue-600" />
-                Emergency Lighting System Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label>System Type *</Label>
-                <RadioGroup name="systemType" required className="mt-2">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="maintained" id="maintained" />
-                    <Label htmlFor="maintained">Maintained (operates continuously)</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="non-maintained" id="nonMaintained" />
-                    <Label htmlFor="nonMaintained">Non-maintained (operates on mains failure)</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="sustained" id="sustained" />
-                    <Label htmlFor="sustained">Sustained (combination of above)</Label>
-                  </div>
-                </RadioGroup>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div>
-                  <Label htmlFor="exitSigns">Exit Signs</Label>
-                  <Input
-                    id="exitSigns"
-                    name="exitSigns"
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="bulkheadLights">Bulkhead Lights</Label>
-                  <Input
-                    id="bulkheadLights"
-                    name="bulkheadLights"
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="spotlights">Spotlights</Label>
-                  <Input
-                    id="spotlights"
-                    name="spotlights"
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="centralBattery">Central Battery Units</Label>
-                  <Input
-                    id="centralBattery"
-                    name="centralBattery"
-                    type="number"
-                    min="0"
-                    placeholder="0"
-                  />
+                  <Input id="occupancyLoad" name="occupancyLoad" type="number" min="0" placeholder="e.g., 150" />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="duration">Minimum Duration (hours) *</Label>
-                  <Select name="duration" required>
-                    <SelectTrigger>
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="totalFloorArea">Total Floor Area (m²)</Label>
+                  <Input id="totalFloorArea" name="totalFloorArea" type="number" min="0" placeholder="e.g., 1200" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="systemType">System Type</Label>
+                  <Select name="systemType">
+                    <SelectTrigger id="systemType">
+                      <SelectValue placeholder="Select system type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SYSTEM_TYPES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="duration">Rated Duration</Label>
+                  <Select name="duration">
+                    <SelectTrigger id="duration">
                       <SelectValue placeholder="Select duration" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">1 hour</SelectItem>
-                      <SelectItem value="3">3 hours</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label htmlFor="illuminationLevel">Illumination Level (lux)</Label>
-                  <Select name="illuminationLevel">
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select level" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="0.2">0.2 lux (escape routes)</SelectItem>
-                      <SelectItem value="1">1 lux (open areas)</SelectItem>
-                      <SelectItem value="5">5 lux (high risk areas)</SelectItem>
-                      <SelectItem value="15">15 lux (high risk task areas)</SelectItem>
+                      {DURATION_OPTIONS.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -414,196 +438,363 @@ export default function BS5266CertificatePage() {
             </CardContent>
           </Card>
 
-          {/* Inspection Details */}
           <Card>
             <CardHeader>
-              <CardTitle>Inspection Details</CardTitle>
+              <CardTitle>Luminaires & System Inventory</CardTitle>
+              <CardDescription>
+                Summarise the emergency luminaires, exit signage, and battery equipment covered by the visit.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <DateDropdownField
-                    id="inspectionDate"
-                    name="inspectionDate"
-                    label="Inspection Date"
-                    value={inspectionDate}
-                    onChange={(newDate) => {
-                      setInspectionDate(newDate)
-                      setIsInspectionDateAuto(false)
-                    }}
-                    required
-                    isAutoPopulated={isInspectionDateAuto}
-                    autoTitle="Auto-populated with today's date. Edit if required."
-                    autoHelpText="Auto-populated with today's date. Hover the field for details."
-                  />
-                </div>
+            <CardContent className="space-y-6">
+              <div className="grid gap-6 md:grid-cols-4">
                 <div className="space-y-2">
-                  <Label htmlFor="visitDate">Visit Date *</Label>
-                  <Input
-                    id="visitDate"
-                    name="visitDate"
-                    type="date"
-                    value={visitDate}
-                    onChange={(e) => {
-                      setVisitDate(e.target.value)
-                      setIsVisitDateAuto(false)
-                    }}
-                    className={isVisitDateAuto ? 'border-amber-300 bg-amber-50 focus-visible:ring-amber-200' : ''}
-                    title={isVisitDateAuto ? 'Auto-populated with today\'s date. Edit if required.' : undefined}
-                  />
-                  {isVisitDateAuto && (
-                    <p
-                      className="text-xs text-amber-700"
-                      title="This assumed date is auto-filled to reduce repeated entry."
-                    >
-                      Auto-populated with today&apos;s date. Hover the field for details.
-                    </p>
-                  )}
+                  <Label htmlFor="exitSigns">Exit Signs</Label>
+                  <Input id="exitSigns" name="exitSigns" type="number" min="0" placeholder="0" />
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="bulkheadLights">Bulkhead Luminaires</Label>
+                  <Input id="bulkheadLights" name="bulkheadLights" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="spotlights">Spotlights / Downlights</Label>
+                  <Input id="spotlights" name="spotlights" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="centralBatteryUnits">Central Battery Units</Label>
+                  <Input id="centralBatteryUnits" name="centralBatteryUnits" type="number" min="0" placeholder="0" />
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-4">
+                <div className="space-y-2">
+                  <Label htmlFor="slaveLuminaires">Slave Luminaires</Label>
+                  <Input id="slaveLuminaires" name="slaveLuminaires" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="highRiskTaskAreaUnits">High Risk Task Area Units</Label>
+                  <Input id="highRiskTaskAreaUnits" name="highRiskTaskAreaUnits" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="emergencyLightingPanels">Control / Test Panels</Label>
+                  <Input id="emergencyLightingPanels" name="emergencyLightingPanels" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="totalLuminaires">Total Emergency Lighting Points</Label>
+                  <Input id="totalLuminaires" name="totalLuminaires" type="number" min="0" placeholder="0" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="inventorySummary">Inventory / Zone Summary</Label>
+                <Textarea
+                  id="inventorySummary"
+                  name="inventorySummary"
+                  placeholder="Summarise luminaires by floor, zone, distribution board, address, test key switch, battery system, or any notable inventory detail..."
+                  rows={5}
+                />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Inspection & Test Details</CardTitle>
+              <CardDescription>
+                Record the inspection type, dates, competency details, and service interval information.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid gap-6 md:grid-cols-3">
+                <DateDropdownField
+                  id="inspectionDate"
+                  name="inspectionDate"
+                  label="Inspection Date"
+                  value={inspectionDate}
+                  onChange={(newDate) => {
+                    setInspectionDate(newDate);
+                    setIsInspectionDateAuto(false);
+                  }}
+                  required
+                  isAutoPopulated={isInspectionDateAuto}
+                  autoTitle="Auto-populated with today's date. Edit if required."
+                  autoHelpText="Auto-populated with today's date. Hover the field for details."
+                />
+
                 <NextVisitField
                   visitDate={inspectionDate}
-                  value={nextVisitDate}
-                  onChange={setNextVisitDate}
+                  value={nextInspectionDate}
+                  onChange={setNextInspectionDate}
                   required
-                  label="Next Visit Due"
+                  label="Next Inspection Due"
                 />
-                <div>
-                  <Label htmlFor="lastFullDurationTest">Last Full Duration Test</Label>
-                  <Input
-                    id="lastFullDurationTest"
-                    name="lastFullDurationTest"
-                    type="date"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="inspectorName">Inspector Name *</Label>
-                  <Input
-                    id="inspectorName"
-                    name="inspectorName"
-                    placeholder="Inspector name"
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="inspectionType">Inspection Type *</Label>
-                  <Select name="inspectionType" required>
-                    <SelectTrigger>
+
+                <div className="space-y-2">
+                  <Label htmlFor="inspectionType">Inspection Type</Label>
+                  <Select
+                    name="inspectionType"
+                    value={inspectionType}
+                    onValueChange={(value) =>
+                      setInspectionType(value as (typeof INSPECTION_TYPES)[number] | '')
+                    }
+                  >
+                    <SelectTrigger id="inspectionType">
                       <SelectValue placeholder="Select inspection type" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="daily">Daily Functional Test</SelectItem>
-                      <SelectItem value="monthly">Monthly Functional Test</SelectItem>
-                      <SelectItem value="annual">Annual Full Duration Test</SelectItem>
-                      <SelectItem value="commissioning">Commissioning Test</SelectItem>
+                      {INSPECTION_TYPES.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {option}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="lastFullDurationTest">Last Full Duration Test</Label>
+                  <Input id="lastFullDurationTest" name="lastFullDurationTest" type="date" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="engineerName">Engineer Name</Label>
+                  <Input id="engineerName" name="engineerName" placeholder="Inspection / maintenance engineer" required />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="companyRegistration">Company / Registration</Label>
+                  <Input
+                    id="companyRegistration"
+                    name="companyRegistration"
+                    placeholder="e.g., BAFE SP203-4, NICEIC, company number"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="competencyDetails">Competency / Certification Details</Label>
+                  <Input
+                    id="competencyDetails"
+                    name="competencyDetails"
+                    placeholder="Engineer competency or certification details"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="testMethod">Test Method</Label>
+                  <Input
+                    id="testMethod"
+                    name="testMethod"
+                    placeholder="e.g., simulated mains failure, key switch test, automatic test system"
+                  />
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          {/* Test Results */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center">
-                <CheckCircle className="h-5 w-5 mr-2 text-green-600" />
-                Test Results & Compliance
-              </CardTitle>
+              <CardTitle>Results & Compliance Checks</CardTitle>
+              <CardDescription>
+                Record the outcome of functional, duration, charging, and illumination checks.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div>
-                <Label>Overall System Performance *</Label>
-                <RadioGroup name="overallCondition" required className="mt-2">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="satisfactory" id="satisfactory" />
-                    <Label htmlFor="satisfactory">Satisfactory</Label>
+                <Label>Overall System Condition</Label>
+                <RadioGroup name="overallCondition" className="space-y-3 pt-2">
+                  <div className="flex items-start space-x-2">
+                    <RadioGroupItem value="satisfactory" id="overallSatisfactory" className="mt-1" />
+                    <Label htmlFor="overallSatisfactory">Satisfactory</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="unsatisfactory" id="unsatisfactory" />
-                    <Label htmlFor="unsatisfactory">Unsatisfactory</Label>
+                  <div className="flex items-start space-x-2">
+                    <RadioGroupItem value="requires-attention" id="overallRequiresAttention" className="mt-1" />
+                    <Label htmlFor="overallRequiresAttention">Requires Attention</Label>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="requires-attention" id="requiresAttention" />
-                    <Label htmlFor="requiresAttention">Requires Attention</Label>
+                  <div className="flex items-start space-x-2">
+                    <RadioGroupItem value="unsatisfactory" id="overallUnsatisfactory" className="mt-1" />
+                    <Label htmlFor="overallUnsatisfactory">Unsatisfactory</Label>
                   </div>
                 </RadioGroup>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <Label>Functional Test Result</Label>
-                  <RadioGroup name="functionalTest" className="mt-2">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="pass" id="functionalPass" />
-                      <Label htmlFor="functionalPass">Pass</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="fail" id="functionalFail" />
-                      <Label htmlFor="functionalFail">Fail</Label>
-                    </div>
-                  </RadioGroup>
+              <div className="grid gap-6 md:grid-cols-4">
+                <div className="space-y-2">
+                  <Label htmlFor="functionalTest">Functional Test</Label>
+                  <Select name="functionalTest">
+                    <SelectTrigger id="functionalTest">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pass">Pass</SelectItem>
+                      <SelectItem value="fail">Fail</SelectItem>
+                      <SelectItem value="partial">Partial</SelectItem>
+                      <SelectItem value="not-applicable">Not Applicable</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <div>
-                  <Label>Duration Test Result</Label>
-                  <RadioGroup name="durationTest" className="mt-2">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="pass" id="durationPass" />
-                      <Label htmlFor="durationPass">Pass</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="fail" id="durationFail" />
-                      <Label htmlFor="durationFail">Fail</Label>
-                    </div>
-                  </RadioGroup>
+
+                <div className="space-y-2">
+                  <Label htmlFor="durationTest">Duration Test</Label>
+                  <Select name="durationTest">
+                    <SelectTrigger id="durationTest">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pass">Pass</SelectItem>
+                      <SelectItem value="fail">Fail</SelectItem>
+                      <SelectItem value="partial">Partial</SelectItem>
+                      <SelectItem value="not-carried-out">Not Carried Out</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <div>
-                  <Label>Illumination Test Result</Label>
-                  <RadioGroup name="illuminationTest" className="mt-2">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="pass" id="illuminationPass" />
-                      <Label htmlFor="illuminationPass">Pass</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="fail" id="illuminationFail" />
-                      <Label htmlFor="illuminationFail">Fail</Label>
-                    </div>
-                  </RadioGroup>
+
+                <div className="space-y-2">
+                  <Label htmlFor="illuminationTest">Illumination / Coverage Check</Label>
+                  <Select name="illuminationTest">
+                    <SelectTrigger id="illuminationTest">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pass">Pass</SelectItem>
+                      <SelectItem value="fail">Fail</SelectItem>
+                      <SelectItem value="partial">Partial</SelectItem>
+                      <SelectItem value="not-verified">Not Verified</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="chargingIndicators">Charging Indicators / Battery Status</Label>
+                  <Select name="chargingIndicators">
+                    <SelectTrigger id="chargingIndicators">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="satisfactory">Satisfactory</SelectItem>
+                      <SelectItem value="requires-attention">Requires Attention</SelectItem>
+                      <SelectItem value="unsatisfactory">Unsatisfactory</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="failedUnits">Number of Failed Units</Label>
-                <Input
-                  id="failedUnits"
-                  name="failedUnits"
-                  type="number"
-                  min="0"
-                  placeholder="0"
-                />
+              <div className="grid gap-6 md:grid-cols-4">
+                <div className="space-y-2">
+                  <Label htmlFor="failedUnits">Failed Units</Label>
+                  <Input id="failedUnits" name="failedUnits" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="unitsRepaired">Units Repaired</Label>
+                  <Input id="unitsRepaired" name="unitsRepaired" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="unitsReplaced">Units Replaced</Label>
+                  <Input id="unitsReplaced" name="unitsReplaced" type="number" min="0" placeholder="0" />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="circuitsTested">Circuits / Areas Tested</Label>
+                  <Input id="circuitsTested" name="circuitsTested" placeholder="e.g., all escape routes and stair cores" />
+                </div>
               </div>
 
-              <div>
-                <Label htmlFor="defectsFound">Defects Found</Label>
+              <div className="grid gap-6 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label htmlFor="signageCondition">Exit Signage Condition</Label>
+                  <Select name="signageCondition">
+                    <SelectTrigger id="signageCondition">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="satisfactory">Satisfactory</SelectItem>
+                      <SelectItem value="requires-attention">Requires Attention</SelectItem>
+                      <SelectItem value="missing">Missing / Inadequate</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="luminaireCondition">Luminaire Condition</Label>
+                  <Select name="luminaireCondition">
+                    <SelectTrigger id="luminaireCondition">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="satisfactory">Satisfactory</SelectItem>
+                      <SelectItem value="requires-attention">Requires Attention</SelectItem>
+                      <SelectItem value="defective">Defective</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="logbookUpdated">Logbook / Records Updated</Label>
+                  <Select name="logbookUpdated">
+                    <SelectTrigger id="logbookUpdated">
+                      <SelectValue placeholder="Select result" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="yes">Yes</SelectItem>
+                      <SelectItem value="partially">Partially</SelectItem>
+                      <SelectItem value="no">No</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Defects, Work Carried Out & Recommendations</CardTitle>
+              <CardDescription>
+                Record faults, remedial work, omissions, and any further action required.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="defectsFound">Defects / Non-Conformities Found</Label>
                 <Textarea
                   id="defectsFound"
                   name="defectsFound"
-                  placeholder="Describe any defects found during inspection..."
-                  rows={3}
+                  placeholder="Describe any failed luminaires, battery faults, poor coverage, missing signage, charging issues, or wiring faults..."
+                  rows={4}
                 />
               </div>
 
-              <div>
-                <Label htmlFor="recommendations">Recommendations</Label>
+              <div className="space-y-2">
+                <Label htmlFor="workCarriedOut">Work Carried Out</Label>
+                <Textarea
+                  id="workCarriedOut"
+                  name="workCarriedOut"
+                  placeholder="Record lamps, batteries, fittings, drivers, controls, circuit repairs, test switches, or any other service work completed..."
+                  rows={4}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="recommendations">Recommendations / Further Action</Label>
                 <Textarea
                   id="recommendations"
                   name="recommendations"
-                  placeholder="Any recommendations for improvement or maintenance..."
-                  rows={3}
+                  placeholder="List any recommendations for replacement fittings, overdue duration tests, additional coverage, signage improvements, or further remedial work..."
+                  rows={4}
                 />
               </div>
 
-              <div>
-                <Label htmlFor="certifierSignature">Certifier Name *</Label>
+              <div className="space-y-2">
+                <Label htmlFor="certifierSignature">Certifier Name</Label>
                 <Input
                   id="certifierSignature"
                   name="certifierSignature"
@@ -614,26 +805,27 @@ export default function BS5266CertificatePage() {
             </CardContent>
           </Card>
 
-          <div className="flex justify-end space-x-4">
-            <Link href="/certificates/new">
-              <Button variant="outline">Cancel</Button>
-            </Link>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {previewData && <PreviewModal data={previewData} />}
+            <Button type="button" variant="outline" onClick={handlePreviewOpen}>
+              Preview
+            </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating Certificate..." : "Create Certificate"}
+              {isSubmitting ? 'Creating Certificate...' : 'Create Certificate'}
+            </Button>
+            <Button type="button" variant="outline" asChild>
+              <Link href="/certificates/new">Cancel</Link>
             </Button>
           </div>
         </form>
+      </div>
 
-        <GuidedModeModal
-          open={guidedOpen}
-          steps={steps}
-          onClose={() => setGuidedOpen(false)}
-          onComplete={handleGuidedComplete}
-        />
-      </div>
-      <div className="mb-6">
-        <Button onClick={() => setGuidedOpen(true)} size="lg" className="w-full">Start Guided Mode</Button>
-      </div>
+      <GuidedModeModal
+        open={guidedOpen}
+        steps={steps}
+        onClose={() => setGuidedOpen(false)}
+        onComplete={handleGuidedComplete}
+      />
     </>
-  )
+  );
 }
