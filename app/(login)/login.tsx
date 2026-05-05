@@ -130,6 +130,126 @@ export function Login({ mode = 'signin' }: { mode?: 'signin' | 'signup' }) {
                   <input type="hidden" name="priceId" value={priceId || ''} />
                   <input type="hidden" name="inviteId" value={inviteId || ''} />
 
+                  {mode === 'signup' && (
+                    <>
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor="name"
+                          className="text-sm font-medium text-slate-700"
+                        >
+                          Name
+                        </Label>
+                        <Input
+                          id="name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          required
+                          maxLength={100}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                          placeholder="Your full name"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor="company"
+                          className="text-sm font-medium text-slate-700"
+                        >
+                          Company <span className="text-slate-400">(optional)</span>
+                        </Label>
+                        <Input
+                          id="company"
+                          name="company"
+                          type="text"
+                          autoComplete="organization"
+                          maxLength={255}
+                          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                          placeholder="Your company name"
+                        />
+                      </div>
+
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label
+                            htmlFor="addressLine1"
+                            className="text-sm font-medium text-slate-700"
+                          >
+                            Address line 1
+                          </Label>
+                          <Input
+                            id="addressLine1"
+                            name="addressLine1"
+                            type="text"
+                            autoComplete="address-line1"
+                            required
+                            maxLength={255}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                            placeholder="Street address"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label
+                            htmlFor="addressLine2"
+                            className="text-sm font-medium text-slate-700"
+                          >
+                            Address line 2
+                          </Label>
+                          <Input
+                            id="addressLine2"
+                            name="addressLine2"
+                            type="text"
+                            autoComplete="address-line2"
+                            maxLength={255}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                            placeholder="Town, city, or area"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <div className="space-y-2">
+                          <Label
+                            htmlFor="postcode"
+                            className="text-sm font-medium text-slate-700"
+                          >
+                            Postcode
+                          </Label>
+                          <Input
+                            id="postcode"
+                            name="postcode"
+                            type="text"
+                            autoComplete="postal-code"
+                            required
+                            maxLength={20}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                            placeholder="Postal code"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label
+                            htmlFor="mobileNumber"
+                            className="text-sm font-medium text-slate-700"
+                          >
+                            Contact mobile number
+                          </Label>
+                          <Input
+                            id="mobileNumber"
+                            name="mobileNumber"
+                            type="tel"
+                            autoComplete="tel-mobile"
+                            required
+                            maxLength={50}
+                            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
+                            placeholder="Mobile number"
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
+
                   <div className="space-y-2">
                     <Label
                       htmlFor="email"
@@ -144,7 +264,7 @@ export function Login({ mode = 'signin' }: { mode?: 'signin' | 'signup' }) {
                       autoComplete="email"
                       defaultValue={state.email || emailFromQuery || ''}
                       required
-                      maxLength={50}
+                      maxLength={255}
                       className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 shadow-sm placeholder:text-slate-400 focus:border-cyan-500 focus:ring-cyan-500"
                       placeholder="Enter your email"
                     />
