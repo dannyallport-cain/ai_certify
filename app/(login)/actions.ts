@@ -33,6 +33,7 @@ import {
 import {
   createAndSendEmailVerification,
   getTeamIdForUser,
+  isEmailTransportConfigured,
   isEmailVerificationRequired,
 } from '@/lib/auth/email-verification';
 
@@ -120,12 +121,27 @@ export const signIn = validatedAction(signInSchema, async (data, formData) => {
   }
 
   if (isEmailVerificationRequired(foundUser)) {
-    return {
-      error: 'Verify your email address before signing in.',
-      email: normalizedEmail,
-      password: '',
-      unverified: true,
-    };
+    if (isEmailTransportConfigured()) {
+      return {
+        error: 'Verify your email address before signing in.',
+        email: normalizedEmail,
+        password: '',
+        unverified: true,
+      };
+    }
+
+    // No mail transport is configured, so a verification link can never be
+    // delivered. Activate the account so the user can sign in.
+    const activatedAt = new Date();
+    await db
+      .update(users)
+      .set({
+        status: 'active',
+        activatedAt,
+        statusChangedAt: activatedAt,
+        updatedAt: activatedAt,
+      })
+      .where(eq(users.id, foundUser.id));
   }
 
   const foundTeam = isAdminRole(foundUser.role) ? null : await ensureTeamForUser(foundUser);
@@ -381,6 +397,27 @@ export const signUp = validatedAction(signUpSchema, async (data, formData) => {
   const redirectTo = formData.get('redirect') as string | null;
   const priceId = formData.get('priceId') as string | null;
 
+  if (!isEmailTransportConfigured()) {
+    // Without a mail transport the verification link can never arrive, so
+    // activate the account immediately and let the user sign in.
+    const activatedAt = new Date();
+    await db
+      .update(users)
+      .set({
+        status: 'active',
+        activatedAt,
+        statusChangedAt: activatedAt,
+        updatedAt: activatedAt,
+      })
+      .where(eq(users.id, createdUser.id));
+
+    return {
+      success: 'Account created. You can sign in now.',
+      email: normalizedEmail,
+      password: '',
+    };
+  }
+
   try {
     await createAndSendEmailVerification({
       user: createdUser,
@@ -438,6 +475,25 @@ export const resendVerificationEmail = validatedAction(
     if (!isEmailVerificationRequired(user)) {
       return {
         success: 'That email address is already verified. You can sign in now.',
+        email: normalizedEmail,
+        password: '',
+      };
+    }
+
+    if (!isEmailTransportConfigured()) {
+      const activatedAt = new Date();
+      await db
+        .update(users)
+        .set({
+          status: 'active',
+          activatedAt,
+          statusChangedAt: activatedAt,
+          updatedAt: activatedAt,
+        })
+        .where(eq(users.id, user.id));
+
+      return {
+        success: 'Your email address is verified. You can sign in now.',
         email: normalizedEmail,
         password: '',
       };

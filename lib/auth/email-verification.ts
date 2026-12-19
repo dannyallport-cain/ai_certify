@@ -33,6 +33,15 @@ export function isEmailVerificationRequired(user: Pick<User, 'status'>) {
   return user.status === 'pending';
 }
 
+/**
+ * True only when transactional email can actually be delivered (Brevo API key
+ * and a sender address are both configured). When this is false, verification
+ * links would never reach the user, so the app must not gate sign-in on them.
+ */
+export function isEmailTransportConfigured() {
+  return Boolean(getBrevoApiKey() && getBrevoSender());
+}
+
 function buildVerificationUrl({
   token,
   redirectTo,

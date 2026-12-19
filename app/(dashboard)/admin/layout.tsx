@@ -18,6 +18,7 @@ import {
   LogOut,
   Database,
   Sparkles,
+  MessageSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/admin/approval-schemes', label: 'Approval Schemes', icon: Shield, tone: 'purple' },
   { href: '/admin/llm-test', label: 'LLM Test', icon: Sparkles, tone: 'purple' },
   { href: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard, tone: 'green' },
+  { href: '/admin/contact-messages', label: 'Messages', icon: MessageSquare, tone: 'blue' },
   { href: '/admin/database', label: 'Database', icon: Database, tone: 'slate' },
   { href: '/admin/reports', label: 'Reports', icon: BarChart3, tone: 'amber' },
   { href: '/admin/reports/disseminator', label: 'Disseminator', icon: Wand2, tone: 'purple' },
