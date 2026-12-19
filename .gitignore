@@ -71,3 +71,13 @@ tmp_*
 tenv*
 *.backup.env
 .vercel.backup.env
+
+# Local credential / secret scratch files. Never commit these.
+cookie.txt
+creds.txt
+users.txt
+verify-token.txt
+verify-user.txt
+public/test-users.txt
+archive/root/local-misc/users.txt
+.vercel.cron-secret.txt
