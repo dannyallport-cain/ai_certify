@@ -65,8 +65,8 @@ export class OpenRouterClient {
       headers: {
         'Authorization': `Bearer ${this.config.apiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://ai-certificates.app',
-        'X-Title': 'AI Certificates',
+        'HTTP-Referer': 'https://fastcert.app',
+        'X-Title': 'FastCert',
       },
       body: JSON.stringify({
         model: this.config.model,

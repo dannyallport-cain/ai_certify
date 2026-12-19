@@ -25,7 +25,7 @@ export default function ContactPage() {
                 <div>
                   <h2 className="text-2xl font-semibold text-slate-900 dark:text-white mb-6">We're Here to Help</h2>
                   <p className="text-slate-600 dark:text-slate-400 mb-4">
-                    We appreciate your interest in AI Certify. Please use the contact form to send us your message, and we'll get back to you as soon as possible.
+                    We appreciate your interest in FastCert. Please use the contact form to send us your message, and we'll get back to you as soon as possible.
                   </p>
                   <p className="text-slate-600 dark:text-slate-400">
                     All inquiries submitted through the form below are our preferred method of communication.

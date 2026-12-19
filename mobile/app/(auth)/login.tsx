@@ -40,7 +40,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View className="flex-1 justify-center px-8">
-        <Text className="text-brand text-4xl font-bold mb-2">AI Certify</Text>
+        <Text className="text-brand text-4xl font-bold mb-2">FastCert</Text>
         <Text className="text-gray-500 text-base mb-10">Field Inspection App</Text>
 
         <Text className="text-gray-700 mb-1 font-medium">Email</Text>

@@ -55,7 +55,7 @@ export function Login({ mode = 'signin' }: { mode?: 'signin' | 'signup' }) {
           <div className="mb-10 flex items-center justify-center gap-3 rounded-full border border-slate-200 bg-white/80 px-4 py-2 shadow-sm backdrop-blur sm:self-center">
             <Shield className="h-5 w-5 text-cyan-500" />
             <span className="text-sm font-semibold tracking-wide text-slate-700">
-              AI-Certificates · Secure sign in
+              FastCert · Secure sign in
             </span>
           </div>
 
@@ -70,7 +70,7 @@ export function Login({ mode = 'signin' }: { mode?: 'signin' | 'signup' }) {
                   Branded certification management
                 </p>
                 <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">
-                  AI-Certificates
+                  FastCert
                 </h1>
                 <p className="mx-auto max-w-2xl text-base leading-7 text-slate-600 lg:mx-0">
                   Sign in to manage certificates, approvals, and customer

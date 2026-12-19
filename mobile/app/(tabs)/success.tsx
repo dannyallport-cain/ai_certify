@@ -31,7 +31,7 @@ export default function SuccessScreen() {
       )}
 
       <Text className="text-gray-400 text-sm text-center mb-6">
-        You can continue in the AI Certify web app later, but essential report details can also be edited here now.
+        You can continue in the FastCert web app later, but essential report details can also be edited here now.
       </Text>
 
       <TouchableOpacity

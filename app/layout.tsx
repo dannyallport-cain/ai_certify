@@ -4,7 +4,7 @@ import { Manrope } from 'next/font/google';
 import { SWRConfig } from 'swr';
 
 export const metadata: Metadata = {
-  title: 'AI-Certificates - Certification Management',
+  title: 'FastCert - Certification Management',
   description: 'Comprehensive certification management system for BS5839-1, BS5839-6, BS5266, fire extinguisher, dry riser, gas safety, and electrical inspections.',
   icons: {
     icon: '/favicon.svg',

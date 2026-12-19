@@ -1,6 +1,6 @@
 {
-    "name": "AI-Certificates",
-    "short_name": "AI-Certs",
+    "name": "FastCert",
+    "short_name": "FastCert",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",

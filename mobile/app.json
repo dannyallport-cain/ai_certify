@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AI Certify Field",
+    "name": "FastCert Field",
     "slug": "ai-certify-field",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "AI Certify needs camera access to photograph consumer units and circuit labels.",
+          "cameraPermission": "FastCert needs camera access to photograph consumer units and circuit labels.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -26,13 +26,13 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "AI Certify uses your location to automatically fill in the installation address."
+          "locationAlwaysAndWhenInUsePermission": "FastCert uses your location to automatically fill in the installation address."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "AI Certify needs access to your photos to attach images to reports."
+          "photosPermission": "FastCert needs access to your photos to attach images to reports."
         }
       ],
       "expo-font",
@@ -47,9 +47,9 @@
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocationWhenInUseUsageDescription": "AI Certify uses your location to automatically fill in the installation address.",
-        "NSCameraUsageDescription": "AI Certify needs camera access to photograph consumer units, circuit labels, and RoomPlan fire alarm scans.",
-        "NSRoomPlanUsageDescription": "AI Certify uses Apple RoomPlan to capture room geometry and scaffold fire alarm device layout identification."
+        "NSLocationWhenInUseUsageDescription": "FastCert uses your location to automatically fill in the installation address.",
+        "NSCameraUsageDescription": "FastCert needs camera access to photograph consumer units, circuit labels, and RoomPlan fire alarm scans.",
+        "NSRoomPlanUsageDescription": "FastCert uses Apple RoomPlan to capture room geometry and scaffold fire alarm device layout identification."
       }
     },
     "android": {
@@ -67,7 +67,7 @@
       ]
     },
     "extra": {
-      "apiUrl": "https://ai-certificates.app",
+      "apiUrl": "https://fastcert.app",
       "router": {},
       "eas": {
         "projectId": "cc3d753e-5a02-4ceb-8030-c6641b47113f"

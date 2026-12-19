@@ -81,13 +81,13 @@ function getSiteDomain() {
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.BASE_URL ||
     process.env.NEXTAUTH_URL ||
-    'https://ai-certificates.app';
+    'https://fastcert.app';
 
   try {
     return new URL(baseUrl).hostname;
   } catch {
     const sanitized = baseUrl.replace(/^https?:\/\//i, '').split('/')[0];
-    return sanitized || 'ai-certificates.app';
+    return sanitized || 'fastcert.app';
   }
 }
 
@@ -193,7 +193,7 @@ export default async function AdminHomePage() {
       <AdminPageHero
         eyebrow="Admin overview"
         title="Administration dashboard"
-        description="A clearer overview of system health, billing controls, template tooling, and operational access across AI-Certificates."
+        description="A clearer overview of system health, billing controls, template tooling, and operational access across FastCert."
         tone="purple"
         icon={<Shield className="h-8 w-8" />}
         actions={

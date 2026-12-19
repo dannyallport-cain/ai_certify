@@ -108,7 +108,7 @@ export default function FeaturesPage() {
           {[
             {
               title: 'AI-Powered Template Setup',
-              description: 'Bring your existing PDF reports into AI-Certificates and accelerate setup with AI blank-field detection. The platform identifies likely fillable areas automatically, helping your team convert static documents into smart templates without starting from zero.',
+              description: 'Bring your existing PDF reports into FastCert and accelerate setup with AI blank-field detection. The platform identifies likely fillable areas automatically, helping your team convert static documents into smart templates without starting from zero.',
               benefits: ['Upload existing PDF certificate and report templates', 'AI detects likely blank input areas automatically', 'Reduce repetitive setup and manual template preparation'],
               icon: Zap,
               color: 'text-amber-500',

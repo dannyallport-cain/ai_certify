@@ -23,7 +23,7 @@ const TOKEN_KEY = 'mobile_auth_token';
 const configuredBaseUrl =
   Constants.expoConfig?.extra?.apiUrl ??
   process.env.EXPO_PUBLIC_API_URL ??
-  'https://ai-certificates.app';
+  'https://fastcert.app';
 
 const BASE_URL = configuredBaseUrl.replace(/\/+$/, '');
 
@@ -34,7 +34,7 @@ export function getApiBaseUrl() {
 const configuredAiWorkerUrl =
   Constants.expoConfig?.extra?.aiWorkerUrl ??
   process.env.EXPO_PUBLIC_AI_WORKER_URL ??
-  'https://ai-certificates.app/api/ai/analyze-image';
+  'https://fastcert.app/api/ai/analyze-image';
 
 const AI_WORKER_URL = configuredAiWorkerUrl.replace(/\/+$/, '');
 

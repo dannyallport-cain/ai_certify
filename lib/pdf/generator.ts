@@ -380,11 +380,11 @@ export function finalizeCertificatePdf(pdf: jsPDF, certificate: CertificateData)
   if (typeof anyPdf.setProperties === 'function') {
     anyPdf.setProperties({
       title: `${safeString(certificate.certificateType)} ${safeString(certificate.certificateNumber)}`.trim(),
-      subject: 'AI Certificates generated report',
-      author: safeString(certificate.inspectorName) || 'AI Certificates',
-      creator: 'AI Certificates PDF Engine',
+      subject: 'FastCert generated report',
+      author: safeString(certificate.inspectorName) || 'FastCert',
+      creator: 'FastCert PDF Engine',
       keywords: [
-        'ai-certificates',
+        'fastcert',
         safeString(certificate.certificateType),
         `serial:${safeString(certificate.certificateNumber).trim()}`,
         'image-watermark',

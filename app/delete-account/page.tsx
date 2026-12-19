@@ -19,7 +19,7 @@ export default function DeleteAccountPage() {
               Request deletion of your account or personal data
             </h1>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-              Use this page to submit a request to delete your AI-Certificates or AI Certify Field account and
+              Use this page to submit a request to delete your FastCert or FastCert Field account and
               associated personal data.
             </p>
             <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">

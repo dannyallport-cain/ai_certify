@@ -27,5 +27,5 @@
     <path d="M188 390l42 42 84-114" fill="none" stroke="#0ea5a4" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
   </g>
 
-  <text x="256" y="490" text-anchor="middle" font-family="Inter, sans-serif" font-size="34" fill="#ffffff" font-weight="700">AI Certificates</text>
+  <text x="256" y="490" text-anchor="middle" font-family="Inter, sans-serif" font-size="34" fill="#ffffff" font-weight="700">FastCert</text>
 </svg>

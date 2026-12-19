@@ -597,7 +597,7 @@ export default function ServiceM8Page() {
                 <CardHeader>
                   <CardTitle>Sync Settings</CardTitle>
                   <CardDescription>
-                    Configure how data syncs between AI-Certificates and ServiceM8.
+                    Configure how data syncs between FastCert and ServiceM8.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">

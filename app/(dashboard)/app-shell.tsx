@@ -164,13 +164,13 @@ function Header({ adminViewMode }: { adminViewMode: AdminViewMode }) {
         <Link href="/" className="flex items-center">
           <Image
             src="/screenshots/icon-512.png"
-            alt="AI-Certificates"
+            alt="FastCert"
             width={32}
             height={32}
             className="rounded-lg"
           />
           <span className="ml-2 text-xl font-semibold text-gray-900">
-            AI-Certificates
+            FastCert
           </span>
         </Link>
         <div className="flex items-center space-x-6">

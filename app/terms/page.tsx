@@ -16,7 +16,7 @@ export default function TermsPage() {
               Terms and Conditions
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
-              Terms of Service for AI-Certificates and AI Certify Field
+              Terms of Service for FastCert and FastCert Field
             </h1>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
               These terms govern your use of our website, dashboard, and mobile application provided by Cain
@@ -56,7 +56,7 @@ export default function TermsPage() {
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">1. Acceptance of terms</h2>
               <p className="leading-7 text-slate-600 dark:text-slate-300">
-                By accessing or using AI-Certificates, AI Certify Field, or related services, you agree to these
+                By accessing or using FastCert, FastCert Field, or related services, you agree to these
                 terms and any additional policies referenced here, including our{' '}
                 <Link href="/privacy" className="font-medium text-blue-600 underline underline-offset-4 dark:text-blue-400">
                   privacy policy

@@ -2,7 +2,7 @@
  * ServiceM8 external integration activation endpoint.
  *
  * ServiceM8 sends the user here when they click Connect from the add-on listing.
- * This route starts the OAuth flow for the standalone AI Certify web app.
+ * This route starts the OAuth flow for the standalone FastCert web app.
  */
 
 import { NextRequest, NextResponse } from 'next/server';

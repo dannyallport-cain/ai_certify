@@ -16,7 +16,7 @@ export default function SupportPage() {
               Support
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
-              Support for AI-Certificates and AI Certify Field
+              Support for FastCert and FastCert Field
             </h1>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
               Use this page to find help with the web platform, mobile app, billing, privacy, and account

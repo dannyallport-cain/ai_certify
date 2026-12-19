@@ -1,7 +1,7 @@
 /**
  * ServiceM8 external integration OAuth callback.
  *
- * After the user authorizes AI Certify in ServiceM8, this route exchanges the
+ * After the user authorizes FastCert in ServiceM8, this route exchanges the
  * returned authorization code and stores the tokens against the current user.
  */
 

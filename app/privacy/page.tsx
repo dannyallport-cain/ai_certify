@@ -16,7 +16,7 @@ export default function PrivacyPage() {
               Privacy Policy
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white md:text-5xl">
-              Privacy Policy for AI-Certificates and AI Certify Field
+              Privacy Policy for FastCert and FastCert Field
             </h1>
             <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-600 dark:text-slate-300">
               This policy explains how Cain Enabled Engineering Ltd. collects, uses, stores, and protects
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
             <section className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">1. Scope</h2>
               <p className="leading-7 text-slate-600 dark:text-slate-300">
-                This policy applies to AI-Certificates, AI Certify Field, and related services operated by Cain
+                This policy applies to FastCert, FastCert Field, and related services operated by Cain
                 Enabled Engineering Ltd. It covers our website, admin tools, mobile applications, and any support
                 channels that link to this policy.
               </p>
