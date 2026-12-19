@@ -272,7 +272,7 @@ export default function LandingPage() {
               {
                 icon: Edit3,
                 title: 'Mobile Scan Capture',
-                desc: 'Scan on your mobile device, capture现场 evidence, and turn real-world observations into structured document outputs.',
+                desc: 'Scan on your mobile device, capture on-site evidence, and turn real-world observations into structured document outputs.',
                 color: 'text-purple-500',
                 bg: 'bg-purple-50 dark:bg-purple-900/20'
               },
